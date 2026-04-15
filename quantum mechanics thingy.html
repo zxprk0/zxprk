@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantum Mechanics: The Physics of the Cosmos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       CSS VARIABLES & RESET
+    ============================================================ */
+    :root {
+      --black:      #000008;
+      --deep-space: #03001C;
+      --nebula-1:   #0a0028;
+      --nebula-2:   #12003a;
+      --void:       #06000f;
+      --indigo:     #1a0050;
+      --cyan:       #00e5ff;
+      --cyan-dim:   #007d9c;
+      --teal:       #00fff0;
+      --magenta:    #e000ff;
+      --gold:       #ffc84a;
+      --gold-dim:   #b8882a;
+      --white:      #f0f4ff;
+      --muted:      #8899bb;
+      --glow-cyan:  0 0 20px rgba(0,229,255,0.6), 0 0 60px rgba(0,229,255,0.2);
+      --glow-gold:  0 0 20px rgba(255,200,74,0.6), 0 0 60px rgba(255,200,74,0.2);
+      --glow-mag:   0 0 20px rgba(224,0,255,0.5), 0 0 60px rgba(224,0,255,0.15);
+      --font-display: 'Orbitron', sans-serif;
+      --font-body:    'Crimson Pro', Georgia, serif;
+      --font-mono:    'Space Mono', monospace;
+      --radius:       12px;
+      --radius-lg:    20px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 1.1rem;
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       ANIMATED STARFIELD CANVAS (background layer)
+    ============================================================ */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       FLOATING PARTICLE OVERLAY
+    ============================================================ */
+    .particles-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      animation: floatParticle linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes floatParticle {
+      0%   { transform: translateY(100vh) translateX(0) scale(0); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-10vh) translateX(var(--drift)) scale(1.5); opacity: 0; }
+    }
+
+    /* ============================================================
+       LAYOUT WRAPPER
+    ============================================================ */
+    .page-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ============================================================
+       NAVIGATION
+    ============================================================ */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2.5rem;
+      background: rgba(0,0,10,0.7);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(0,229,255,0.12);
+      transition: background 0.3s;
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--cyan);
+      text-shadow: var(--glow-cyan);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.3s, text-shadow 0.3s;
+    }
+    .nav-links a:hover {
+      color: var(--cyan);
+      text-shadow: var(--glow-cyan);
+    }
+
+    /* ============================================================
+       HERO SECTION
+    ============================================================ */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1600&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.35) saturate(1.4);
+      transform: scale(1.05);
+      animation: heroPan 30s ease-in-out infinite alternate;
+    }
+    @keyframes heroPan {
+      from { transform: scale(1.05) translateX(-2%); }
+      to   { transform: scale(1.12) translateX(2%); }
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 30%, var(--black) 80%),
+                  linear-gradient(180deg, transparent 50%, var(--black) 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 900px;
+      padding: 2rem;
+      padding-top: 6rem;
+    }
+    .hero-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      border: 1px solid rgba(0,229,255,0.4);
+      padding: 0.4rem 1.2rem;
+      border-radius: 50px;
+      margin-bottom: 1.5rem;
+      animation: fadeInDown 1s ease 0.2s both;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 6vw, 5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      animation: fadeInDown 1s ease 0.4s both;
+      background: linear-gradient(135deg, #ffffff 0%, var(--cyan) 45%, var(--magenta) 80%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 1.25rem;
+      color: rgba(200,215,255,0.8);
+      max-width: 640px;
+      margin: 0 auto 2.5rem;
+      animation: fadeInDown 1s ease 0.6s both;
+      font-style: italic;
+    }
+    .btn-primary {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--black);
+      background: linear-gradient(135deg, var(--cyan), var(--teal));
+      padding: 1rem 2.8rem;
+      border-radius: 50px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+      box-shadow: var(--glow-cyan);
+      animation: fadeInUp 1s ease 0.8s both;
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 0 40px rgba(0,229,255,0.9), 0 0 100px rgba(0,229,255,0.3);
+    }
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      animation: fadeInUp 1.5s ease 1.2s both;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--cyan), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 1; transform: scaleY(1); }
+      50% { opacity: 0.4; transform: scaleY(0.6); }
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       SECTION SHARED STYLES
+    ============================================================ */
+    section {
+      position: relative;
+      padding: 6rem 2rem;
+    }
+    .section-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.8rem;
+      display: block;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, var(--white) 0%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .section-divider {
+      width: 80px;
+      height: 2px;
+      background: linear-gradient(to right, var(--cyan), transparent);
+      margin-bottom: 2rem;
+    }
+    p { margin-bottom: 1.2rem; color: rgba(200,215,255,0.85); }
+
+    /* Nebula separators */
+    .nebula-strip {
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--magenta), var(--cyan), var(--gold), transparent);
+      opacity: 0.4;
+      width: 100%;
+    }
+
+    /* ============================================================
+       INTRO SECTION
+    ============================================================ */
+    #intro {
+      background: radial-gradient(ellipse at 70% 50%, rgba(26,0,80,0.7) 0%, transparent 65%);
+    }
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    .intro-img-wrap {
+      position: relative;
+    }
+    .intro-img-wrap img {
+      width: 100%;
+      border-radius: var(--radius-lg);
+      display: block;
+      box-shadow: 0 0 40px rgba(0,229,255,0.25), 0 20px 60px rgba(0,0,0,0.7);
+      transition: transform 0.5s ease, box-shadow 0.5s ease;
+    }
+    .intro-img-wrap:hover img {
+      transform: scale(1.03) rotate(-1deg);
+      box-shadow: 0 0 70px rgba(0,229,255,0.45), 0 30px 80px rgba(0,0,0,0.8);
+    }
+    .intro-img-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: calc(var(--radius-lg) + 2px);
+      background: linear-gradient(135deg, var(--cyan), var(--magenta), var(--cyan));
+      z-index: -1;
+      opacity: 0.6;
+      animation: borderRotate 6s linear infinite;
+    }
+    @keyframes borderRotate {
+      0%   { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    /* ============================================================
+       QUANTUM CONCEPTS
+    ============================================================ */
+    #concepts {
+      background: radial-gradient(ellipse at 20% 80%, rgba(10,0,40,0.9) 0%, transparent 60%);
+    }
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2.5rem;
+      margin-top: 3rem;
+    }
+    .concept-card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+      border: 1px solid rgba(0,229,255,0.15);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: transform 0.4s ease, border-color 0.4s, box-shadow 0.4s;
+      position: relative;
+    }
+    .concept-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at top left, rgba(0,229,255,0.07), transparent 60%);
+      pointer-events: none;
+    }
+    .concept-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(0,229,255,0.5);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0,229,255,0.12);
+    }
+    .concept-card:nth-child(2) { border-color: rgba(224,0,255,0.15); }
+    .concept-card:nth-child(2)::before { background: radial-gradient(ellipse at top right, rgba(224,0,255,0.07), transparent 60%); }
+    .concept-card:nth-child(2):hover { border-color: rgba(224,0,255,0.5); box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(224,0,255,0.12); }
+    .concept-card:nth-child(3) { border-color: rgba(255,200,74,0.15); }
+    .concept-card:nth-child(3)::before { background: radial-gradient(ellipse at bottom left, rgba(255,200,74,0.07), transparent 60%); }
+    .concept-card:nth-child(3):hover { border-color: rgba(255,200,74,0.5); box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(255,200,74,0.12); }
+    .concept-card:nth-child(4) { border-color: rgba(0,255,240,0.15); }
+    .concept-card:nth-child(4)::before { background: radial-gradient(ellipse at bottom right, rgba(0,255,240,0.07), transparent 60%); }
+    .concept-card:nth-child(4):hover { border-color: rgba(0,255,240,0.5); box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0,255,240,0.12); }
+
+    .concept-img-wrap {
+      height: 220px;
+      overflow: hidden;
+      position: relative;
+    }
+    .concept-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+    .concept-card:hover .concept-img-wrap img {
+      transform: scale(1.08);
+    }
+    .concept-number {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 900;
+      color: rgba(255,255,255,0.12);
+      line-height: 1;
+    }
+    .concept-body { padding: 1.8rem; }
+    .concept-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      border-radius: 50px;
+      margin-bottom: 0.8rem;
+      background: rgba(0,229,255,0.1);
+      color: var(--cyan);
+      border: 1px solid rgba(0,229,255,0.25);
+    }
+    .concept-card:nth-child(2) .concept-tag { background: rgba(224,0,255,0.1); color: var(--magenta); border-color: rgba(224,0,255,0.25); }
+    .concept-card:nth-child(3) .concept-tag { background: rgba(255,200,74,0.1); color: var(--gold); border-color: rgba(255,200,74,0.25); }
+    .concept-card:nth-child(4) .concept-tag { background: rgba(0,255,240,0.1); color: var(--teal); border-color: rgba(0,255,240,0.25); }
+
+    .concept-body h3 {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+      color: var(--white);
+    }
+    .concept-body p { font-size: 0.95rem; margin-bottom: 0; }
+
+    /* Atom animation in uncertainty card */
+    .atom-anim {
+      width: 80px; height: 80px;
+      position: relative;
+      margin: 0 auto 1rem;
+    }
+    .atom-nucleus {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 12px; height: 12px;
+      background: var(--gold);
+      border-radius: 50%;
+      transform: translate(-50%,-50%);
+      box-shadow: 0 0 12px var(--gold);
+    }
+    .orbit {
+      position: absolute;
+      top: 50%; left: 50%;
+      border: 1.5px solid rgba(0,229,255,0.45);
+      border-radius: 50%;
+      transform-origin: 0 0;
+    }
+    .orbit:nth-child(2) {
+      width: 60px; height: 30px;
+      margin: -15px 0 0 -30px;
+      animation: orbit1 2s linear infinite;
+    }
+    .orbit:nth-child(3) {
+      width: 60px; height: 30px;
+      margin: -15px 0 0 -30px;
+      animation: orbit1 2s linear infinite;
+      transform: rotateZ(60deg);
+      border-color: rgba(224,0,255,0.45);
+    }
+    .orbit:nth-child(4) {
+      width: 60px; height: 30px;
+      margin: -15px 0 0 -30px;
+      animation: orbit1 2s linear infinite;
+      transform: rotateZ(120deg);
+      border-color: rgba(255,200,74,0.45);
+    }
+    @keyframes orbit1 { from { transform: rotateZ(0deg); } to { transform: rotateZ(360deg); } }
+    @keyframes orbit2 { from { transform: rotateZ(60deg); } to { transform: rotateZ(420deg); } }
+    @keyframes orbit3 { from { transform: rotateZ(120deg); } to { transform: rotateZ(480deg); } }
+    .orbit:nth-child(3) { animation-name: orbit2; }
+    .orbit:nth-child(4) { animation-name: orbit3; }
+
+    /* ============================================================
+       SPACE PHENOMENA
+    ============================================================ */
+    #phenomena {
+      background: radial-gradient(ellipse at center, rgba(12,0,30,0.9) 0%, var(--black) 80%);
+    }
+    .phenomena-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4rem;
+      margin-top: 3rem;
+    }
+    .phenomenon {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+    .phenomenon:nth-child(even) .phenomenon-img { order: 2; }
+    .phenomenon:nth-child(even) .phenomenon-text { order: 1; }
+    .phenomenon-img {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .phenomenon-img img {
+      width: 100%;
+      aspect-ratio: 16/10;
+      object-fit: cover;
+      display: block;
+      border-radius: var(--radius-lg);
+      transition: transform 0.5s, filter 0.5s;
+      filter: brightness(0.85) saturate(1.3);
+    }
+    .phenomenon-img:hover img {
+      transform: scale(1.06);
+      filter: brightness(1) saturate(1.6);
+    }
+    .phenomenon-img-border {
+      position: absolute;
+      inset: -1px;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255,255,255,0.08);
+      pointer-events: none;
+    }
+    .phenomenon-text h3 {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(255,200,74,0.3);
+    }
+    .phenomenon-text p { font-size: 1rem; }
+
+    /* ============================================================
+       SCIENTISTS
+    ============================================================ */
+    #scientists {
+      background: radial-gradient(ellipse at 80% 20%, rgba(20,0,60,0.8) 0%, transparent 55%);
+    }
+    .scientists-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+    .scientist-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-lg);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: transform 0.4s, border-color 0.4s, box-shadow 0.4s;
+      position: relative;
+      overflow: hidden;
+    }
+    .scientist-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--magenta));
+      transform: scaleX(0);
+      transition: transform 0.4s ease;
+    }
+    .scientist-card:hover {
+      transform: translateY(-10px);
+      border-color: rgba(0,229,255,0.3);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(0,229,255,0.1);
+    }
+    .scientist-card:hover::after { transform: scaleX(1); }
+    .scientist-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      margin: 0 auto 1.2rem;
+      overflow: hidden;
+      border: 3px solid rgba(0,229,255,0.4);
+      box-shadow: 0 0 25px rgba(0,229,255,0.3);
+      transition: box-shadow 0.4s, border-color 0.4s;
+    }
+    .scientist-card:hover .scientist-avatar {
+      border-color: var(--cyan);
+      box-shadow: 0 0 40px rgba(0,229,255,0.6);
+    }
+    .scientist-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      filter: grayscale(40%) sepia(20%);
+      transition: filter 0.4s;
+    }
+    .scientist-card:hover .scientist-avatar img { filter: grayscale(0%) sepia(0%); }
+    .scientist-name {
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 0.3rem;
+    }
+    .scientist-era {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--cyan);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.8rem;
+    }
+    .scientist-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       EQUATIONS SECTION
+    ============================================================ */
+    #equations {
+      background: linear-gradient(180deg, var(--black) 0%, rgba(6,0,25,1) 50%, var(--black) 100%);
+      text-align: center;
+    }
+    .equations-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+    .equation-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,200,74,0.2);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s, box-shadow 0.4s;
+    }
+    .equation-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(255,200,74,0.06), transparent 70%);
+    }
+    .equation-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 0 50px rgba(255,200,74,0.2), 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .eq-formula {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: var(--glow-gold);
+      margin-bottom: 1rem;
+      line-height: 1.3;
+    }
+    .eq-formula sup { font-size: 1.2rem; vertical-align: super; }
+    .eq-name {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.8rem;
+    }
+    .eq-desc { font-size: 0.9rem; color: rgba(200,215,255,0.7); margin: 0; }
+
+    /* Greek letter styling */
+    .psi { font-family: 'Times New Roman', serif; font-style: italic; }
+
+    /* ============================================================
+       INTERACTIVE FACT SECTION
+    ============================================================ */
+    #interactive {
+      background: radial-gradient(ellipse at center, rgba(26,0,80,0.6) 0%, transparent 70%);
+      text-align: center;
+    }
+    .fact-machine {
+      max-width: 700px;
+      margin: 3rem auto 0;
+      position: relative;
+    }
+    .fact-display {
+      background: rgba(0,10,30,0.8);
+      border: 1px solid rgba(0,229,255,0.3);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2rem;
+      margin-bottom: 2rem;
+      min-height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .fact-display::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(0,229,255,0.05), transparent 70%);
+    }
+    .fact-scanline {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      animation: scan 3s linear infinite;
+    }
+    @keyframes scan {
+      from { top: 0%; opacity: 1; }
+      to   { top: 100%; opacity: 0; }
+    }
+    .fact-text {
+      font-family: var(--font-body);
+      font-size: 1.15rem;
+      font-style: italic;
+      color: var(--white);
+      line-height: 1.7;
+      position: relative;
+      z-index: 1;
+      transition: opacity 0.4s;
+    }
+    .fact-text.fade { opacity: 0; }
+    .fact-counter {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--cyan);
+      letter-spacing: 0.15em;
+      margin-bottom: 1rem;
+    }
+    .btn-fact {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--magenta);
+      border: 2px solid var(--magenta);
+      padding: 0.9rem 2.5rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 0 20px rgba(224,0,255,0.2);
+    }
+    .btn-fact:hover {
+      background: var(--magenta);
+      color: var(--black);
+      box-shadow: 0 0 40px rgba(224,0,255,0.6), 0 0 80px rgba(224,0,255,0.2);
+      transform: scale(1.04);
+    }
+
+    /* ============================================================
+       IMAGE GALLERY
+    ============================================================ */
+    #gallery {
+      background: var(--black);
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .gallery-item {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      cursor: pointer;
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+    .gallery-item:hover img { transform: scale(1.12); }
+    .gallery-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 1rem 1rem 0.8rem;
+      background: linear-gradient(to top, rgba(0,0,20,0.95), transparent);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(200,220,255,0.8);
+      transform: translateY(100%);
+      transition: transform 0.4s ease;
+    }
+    .gallery-item:hover .gallery-caption { transform: translateY(0); }
+    .gallery-item:nth-child(1) { grid-column: span 2; }
+    .gallery-item:nth-child(5) { grid-column: span 2; }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer {
+      position: relative;
+      background: linear-gradient(180deg, var(--black) 0%, rgba(3,0,28,1) 100%);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 4rem 2rem 2rem;
+      text-align: center;
+    }
+    .footer-inner {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 900;
+      letter-spacing: 0.3em;
+      background: linear-gradient(135deg, var(--cyan), var(--magenta));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      margin-bottom: 1.5rem;
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+    .footer-links a {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--cyan); }
+    .footer-credits {
+      font-size: 0.82rem;
+      color: rgba(100,120,160,0.7);
+      margin-bottom: 1.5rem;
+      line-height: 1.8;
+    }
+    .footer-credits a { color: rgba(0,229,255,0.6); text-decoration: none; }
+    .footer-credits a:hover { color: var(--cyan); }
+    .footer-copy {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: rgba(100,120,160,0.4);
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 1024px) {
+      .scientists-grid { grid-template-columns: repeat(2, 1fr); }
+      .equations-grid  { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.2rem; }
+      .nav-links { gap: 1rem; }
+      .nav-links li:nth-child(n+4) { display: none; }
+      .intro-grid, .phenomenon { grid-template-columns: 1fr; gap: 2rem; }
+      .phenomenon:nth-child(even) .phenomenon-img,
+      .phenomenon:nth-child(even) .phenomenon-text { order: unset; }
+      .concepts-grid { grid-template-columns: 1fr; }
+      .scientists-grid { grid-template-columns: repeat(2, 1fr); }
+      .equations-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+      .gallery-item:nth-child(1),
+      .gallery-item:nth-child(5) { grid-column: span 1; }
+    }
+    @media (max-width: 480px) {
+      .scientists-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .footer-links { gap: 1.2rem; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================
+     STARFIELD CANVAS
+============================= -->
+<canvas id="starfield"></canvas>
+
+<!-- ============================
+     FLOATING PARTICLES
+============================= -->
+<div class="particles-overlay" id="particles"></div>
+
+<!-- ============================
+     PAGE CONTENT
+============================= -->
+<div class="page-content">
+
+  <!-- NAV -->
+  <nav>
+    <a href="#hero" class="nav-logo">⊛ QUANTUM COSMOS</a>
+    <ul class="nav-links">
+      <li><a href="#intro">Intro</a></li>
+      <li><a href="#concepts">Concepts</a></li>
+      <li><a href="#phenomena">Phenomena</a></li>
+      <li><a href="#scientists">Scientists</a></li>
+      <li><a href="#interactive">Facts</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+    </ul>
+  </nav>
+
+  <!-- ============================
+       HERO
+  ============================= -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-badge">From Planck Scale to Cosmic Scale</span>
+      <h1 class="hero-title">Quantum Mechanics:<br>Exploring the<br>Universe Within</h1>
+      <p class="hero-sub">
+        At the smallest scales imaginable, the universe obeys laws so strange they border on the mystical — yet these quantum rules sculpt every galaxy, star, and atom in existence.
+      </p>
+      <a href="#intro" class="btn-primary">Start Exploring</a>
+    </div>
+    <div class="hero-scroll-hint">
+      <span>SCROLL</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <div class="nebula-strip"></div>
+
+  <!-- ============================
+       INTRODUCTION
+  ============================= -->
+  <section id="intro">
+    <div class="section-inner">
+      <div class="intro-grid">
+        <div class="intro-img-wrap">
+          <img
+            src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=900&auto=format&fit=crop"
+            alt="Nebula cloud from space"
+            loading="lazy"
+          />
+        </div>
+        <div>
+          <span class="section-label">01 — Introduction</span>
+          <h2 class="section-title">What Is Quantum Mechanics?</h2>
+          <div class="section-divider"></div>
+          <p>
+            Quantum mechanics is the branch of physics that governs the behaviour of matter and energy at the atomic and subatomic scales — a realm so small that a single grain of sand contains more atoms than there are stars in the Milky Way.
+          </p>
+          <p>
+            At these minuscule dimensions, the familiar rules of classical physics dissolve. Particles tunnel through barriers, exist in multiple states simultaneously, and influence each other instantaneously across cosmic distances. These aren't theoretical curiosities — they are the bedrock upon which the entire universe is constructed.
+          </p>
+          <p>
+            From the nuclear fusion powering our Sun, to the quantum fluctuations that seeded the large-scale structure of the cosmos, quantum mechanics is not merely confined to the lab. It is the secret architecture of the universe itself.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="nebula-strip"></div>
+
+  <!-- ============================
+       QUANTUM CONCEPTS
+  ============================= -->
+  <section id="concepts">
+    <div class="section-inner">
+      <span class="section-label">02 — Core Principles</span>
+      <h2 class="section-title">Quantum Concepts in the Cosmos</h2>
+      <div class="section-divider"></div>
+      <p style="max-width:680px;">
+        Four foundational ideas form the pillars of quantum theory — each more mind-bending than the last, and each leaving its imprint on the grandest structures in the observable universe.
+      </p>
+
+      <div class="concepts-grid">
+
+        <!-- Wave-Particle Duality -->
+        <div class="concept-card">
+          <div class="concept-img-wrap">
+            <span class="concept-number">01</span>
+            <img
+              src="https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=700&auto=format&fit=crop"
+              alt="Wave interference patterns in space"
+              loading="lazy"
+            />
+          </div>
+          <div class="concept-body">
+            <span class="concept-tag">Wave-Particle Duality</span>
+            <h3>Light Is Both Wave & Particle</h3>
+            <p>
+              Every quantum object — photon, electron, even entire molecules — behaves as a wave when unobserved and as a particle upon measurement. In the cosmos, this duality means starlight is both a rippling field and a stream of discrete packets of energy, simultaneously.
+            </p>
+          </div>
+        </div>
+
+        <!-- Superposition -->
+        <div class="concept-card">
+          <div class="concept-img-wrap">
+            <span class="concept-number">02</span>
+            <img
+              src="https://images.unsplash.com/photo-1581822261290-991b38693d1b?w=700&auto=format&fit=crop"
+              alt="Abstract layered space visualization"
+              loading="lazy"
+            />
+          </div>
+          <div class="concept-body">
+            <span class="concept-tag">Superposition</span>
+            <h3>All States At Once</h3>
+            <p>
+              Before an observation is made, a quantum particle occupies all possible states simultaneously. The universe itself may have begun as a quantum superposition — a cosmic wavefunction that collapsed into the specific reality we now inhabit, seeding galaxies from quantum noise.
+            </p>
+          </div>
+        </div>
+
+        <!-- Entanglement -->
+        <div class="concept-card">
+          <div class="concept-img-wrap">
+            <span class="concept-number">03</span>
+            <img
+              src="https://images.unsplash.com/photo-1464802686167-b939a6910659?w=700&auto=format&fit=crop"
+              alt="Galaxy with light beams"
+              loading="lazy"
+            />
+          </div>
+          <div class="concept-body">
+            <span class="concept-tag">Quantum Entanglement</span>
+            <h3>Spooky Action at a Distance</h3>
+            <p>
+              Two entangled particles remain correlated regardless of the distance between them — measure one, and its partner responds instantaneously, even if separated by light-years. Einstein called it "spooky action at a distance," yet experiments have confirmed it beyond any reasonable doubt.
+            </p>
+          </div>
+        </div>
+
+        <!-- Uncertainty Principle -->
+        <div class="concept-card">
+          <div class="concept-img-wrap" style="display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center, rgba(255,200,74,0.08), rgba(0,0,10,0.9));">
+            <div style="padding:2rem 0;">
+              <div class="atom-anim">
+                <div class="atom-nucleus"></div>
+                <div class="orbit"></div>
+                <div class="orbit"></div>
+                <div class="orbit"></div>
+              </div>
+              <p style="font-family:var(--font-display);font-size:1.1rem;color:var(--gold);text-align:center;margin:0;text-shadow:var(--glow-gold);">Δx · Δp ≥ ℏ/2</p>
+            </div>
+          </div>
+          <div class="concept-body">
+            <span class="concept-tag">Uncertainty Principle</span>
+            <h3>Limits of Knowing</h3>
+            <p>
+              Heisenberg's Uncertainty Principle states that the more precisely we know a particle's position, the less we can know its momentum — and vice versa. This isn't technological limitation; it is a fundamental property of nature that prevents the universe from having a perfectly deterministic past or future.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="nebula-strip"></div>
+
+  <!-- ============================
+       SPACE PHENOMENA
+  ============================= -->
+  <section id="phenomena">
+    <div class="section-inner">
+      <span class="section-label">03 — Cosmic Connections</span>
+      <h2 class="section-title">Quantum Mechanics & Space Phenomena</h2>
+      <div class="section-divider"></div>
+      <p style="max-width:680px;">
+        Quantum physics is not confined to the laboratory. Its fingerprints are found on the universe's most extreme and mysterious phenomena — from the event horizons of black holes to the invisible scaffolding of dark matter.
+      </p>
+
+      <div class="phenomena-list">
+
+        <!-- Black Holes -->
+        <div class="phenomenon">
+          <div class="phenomenon-img">
+            <img
+              src="https://images.unsplash.com/photo-1545516250-cfe5d8f77087?w=800&auto=format&fit=crop"
+              alt="Black hole visualization"
+              loading="lazy"
+            />
+            <div class="phenomenon-img-border"></div>
+          </div>
+          <div class="phenomenon-text">
+            <h3>⬤ Black Holes</h3>
+            <p>
+              Where gravity crushes matter to infinite density, quantum mechanics and general relativity are forced into a violent collision. Stephen Hawking showed that quantum effects near the event horizon cause black holes to slowly radiate energy — so-called Hawking radiation — meaning even black holes are not truly permanent. The information paradox they create remains one of physics' greatest unsolved mysteries.
+            </p>
+            <p>
+              At the singularity, spacetime itself breaks down, demanding a theory of quantum gravity we have yet to fully develop. Black holes may be the universe's ultimate quantum computers, encoding information on their surfaces.
+            </p>
+          </div>
+        </div>
+
+        <!-- Dark Matter -->
+        <div class="phenomenon">
+          <div class="phenomenon-img">
+            <img
+              src="https://images.unsplash.com/photo-1502134249126-9f3755a50d78?w=800&auto=format&fit=crop"
+              alt="Deep space dark matter"
+              loading="lazy"
+            />
+            <div class="phenomenon-img-border"></div>
+          </div>
+          <div class="phenomenon-text">
+            <h3>◈ Dark Matter</h3>
+            <p>
+              Comprising roughly 27% of the universe's total mass-energy, dark matter doesn't interact with light — yet its gravitational influence holds galaxies together and sculpts the cosmic web. Leading candidates include Weakly Interacting Massive Particles (WIMPs) and axions — both are quantum mechanical entities whose properties are dictated by the Standard Model of particle physics.
+            </p>
+            <p>
+              Without dark matter's quantum nature, galaxies as we know them could not form or persist. It is the invisible quantum scaffolding of the visible universe.
+            </p>
+          </div>
+        </div>
+
+        <!-- Vacuum Energy -->
+        <div class="phenomenon">
+          <div class="phenomenon-img">
+            <img
+              src="https://images.unsplash.com/photo-1504333638930-c8787321eee0?w=800&auto=format&fit=crop"
+              alt="Cosmic vacuum energy visualization"
+              loading="lazy"
+            />
+            <div class="phenomenon-img-border"></div>
+          </div>
+          <div class="phenomenon-text">
+            <h3>∿ Vacuum Energy & Dark Energy</h3>
+            <p>
+              Quantum field theory predicts that even "empty" space seethes with energy — virtual particle-antiparticle pairs constantly flickering into and out of existence. This quantum vacuum energy is thought to be connected to dark energy, the mysterious force driving the accelerating expansion of the universe.
+            </p>
+            <p>
+              The discrepancy between quantum mechanics' prediction of vacuum energy density and the observed value of dark energy remains the largest unsolved problem in all of physics — a gap of 120 orders of magnitude that hints at something profound yet undiscovered.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="nebula-strip"></div>
+
+  <!-- ============================
+       SCIENTISTS
+  ============================= -->
+  <section id="scientists">
+    <div class="section-inner">
+      <span class="section-label">04 — Pioneers</span>
+      <h2 class="section-title">The Architects of Quantum Theory</h2>
+      <div class="section-divider"></div>
+
+      <div class="scientists-grid">
+
+        <div class="scientist-card">
+          <div class="scientist-avatar">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Albert_Einstein_Head.jpg/440px-Albert_Einstein_Head.jpg"
+              alt="Albert Einstein"
+            />
+          </div>
+          <div class="scientist-name">Albert Einstein</div>
+          <div class="scientist-era">1879 – 1955</div>
+          <p class="scientist-desc">
+            Explained the photoelectric effect by proposing light consists of discrete quanta (photons), earning the 1921 Nobel Prize. Ironically, he spent decades skeptical of quantum mechanics' probabilistic nature.
+          </p>
+        </div>
+
+        <div class="scientist-card">
+          <div class="scientist-avatar">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Niels_Bohr.jpg/440px-Niels_Bohr.jpg"
+              alt="Niels Bohr"
+            />
+          </div>
+          <div class="scientist-name">Niels Bohr</div>
+          <div class="scientist-era">1885 – 1962</div>
+          <p class="scientist-desc">
+            Developed the first quantum model of the hydrogen atom and formulated the Copenhagen interpretation — the standard framework for understanding quantum measurement and wavefunction collapse.
+          </p>
+        </div>
+
+        <div class="scientist-card">
+          <div class="scientist-avatar">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Werner_Heisenberg.jpg/440px-Werner_Heisenberg.jpg"
+              alt="Werner Heisenberg"
+            />
+          </div>
+          <div class="scientist-name">Werner Heisenberg</div>
+          <div class="scientist-era">1901 – 1976</div>
+          <p class="scientist-desc">
+            Formulated matrix mechanics and the famous Uncertainty Principle, revealing a fundamental limit to simultaneous knowledge of conjugate variables. Awarded the Nobel Prize in Physics in 1932.
+          </p>
+        </div>
+
+        <div class="scientist-card">
+          <div class="scientist-avatar">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Erwin_Schrödinger_%281933%29.jpg/440px-Erwin_Schrödinger_%281933%29.jpg"
+              alt="Erwin Schrödinger"
+            />
+          </div>
+          <div class="scientist-name">Erwin Schrödinger</div>
+          <div class="scientist-era">1887 – 1961</div>
+          <p class="scientist-desc">
+            Developed wave mechanics and the Schrödinger equation, providing the mathematical framework for quantum state evolution. His famous thought experiment — Schrödinger's Cat — illustrated the paradox of superposition.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="nebula-strip"></div>
+
+  <!-- ============================
+       EQUATIONS
+  ============================= -->
+  <section id="equations">
+    <div class="section-inner">
+      <span class="section-label">05 — Mathematics of Reality</span>
+      <h2 class="section-title">The Language of the Cosmos</h2>
+      <div class="section-divider" style="margin:0 auto 2rem;"></div>
+      <p style="max-width:600px;margin:0 auto 1rem;">
+        Beneath the poetry of quantum mechanics lies rigorous mathematics — equations that describe the universe with unerring precision.
+      </p>
+
+      <div class="equations-grid">
+
+        <div class="equation-card">
+          <div class="eq-formula">E = mc<sup>2</sup></div>
+          <div class="eq-name">Mass–Energy Equivalence</div>
+          <p class="eq-desc">
+            Einstein's most famous insight: mass and energy are interchangeable, connected by the square of the speed of light. It governs nuclear fusion in stars and the annihilation of matter and antimatter.
+          </p>
+        </div>
+
+        <div class="equation-card">
+          <div class="eq-formula" style="font-size:1.6rem;line-height:1.6;">
+            iℏ ∂<span class="psi">Ψ</span>/∂t = Ĥ<span class="psi">Ψ</span>
+          </div>
+          <div class="eq-name">Schrödinger Equation</div>
+          <p class="eq-desc">
+            The master equation of quantum mechanics describing how the quantum state (wavefunction Ψ) of a system evolves over time. Every quantum system in the universe obeys this law.
+          </p>
+        </div>
+
+        <div class="equation-card">
+          <div class="eq-formula">ΔxΔp ≥ ℏ/2</div>
+          <div class="eq-name">Heisenberg Uncertainty</div>
+          <p class="eq-desc">
+            The product of uncertainties in position (Δx) and momentum (Δp) can never be smaller than half the reduced Planck constant. Reality itself has a fundamental grain of unknowability.
+          </p>
+        </div>
+
+        <div class="equation-card">
+          <div class="eq-formula">E = hf</div>
+          <div class="eq-name">Planck Relation</div>
+          <p class="eq-desc">
+            A photon's energy is equal to Planck's constant multiplied by its frequency. This was the birth of quantum theory — the first crack in the edifice of classical physics, introduced by Max Planck in 1900.
+          </p>
+        </div>
+
+        <div class="equation-card">
+          <div class="eq-formula" style="font-size:1.6rem;">
+            S = k<sub>B</sub> ln Ω
+          </div>
+          <div class="eq-name">Boltzmann Entropy</div>
+          <p class="eq-desc">
+            Entropy (S) is proportional to the logarithm of the number of possible microstates (Ω). At the quantum level, this equation links thermodynamics to quantum statistics and explains the arrow of time.
+          </p>
+        </div>
+
+        <div class="equation-card">
+          <div class="eq-formula" style="font-size:1.6rem;">λ = h / mv</div>
+          <div class="eq-name">de Broglie Wavelength</div>
+          <p class="eq-desc">
+            Every particle with momentum has an associated wavelength. This wave-particle duality equation shows that even macroscopic objects have a quantum wavelength — though far too small to observe directly.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="nebula-strip"></div>
+
+  <!-- ============================
+       INTERACTIVE FACTS
+  ============================= -->
+  <section id="interactive">
+    <div class="section-inner">
+      <span class="section-label">06 — Explore</span>
+      <h2 class="section-title">Quantum Facts from the Edge<br>of Reality</h2>
+      <div class="section-divider" style="margin:0 auto 1rem;"></div>
+      <p style="max-width:560px;margin:0 auto;">
+        Click below to reveal a random fact about quantum physics — each one more mind-bending than the last.
+      </p>
+
+      <div class="fact-machine">
+        <p class="fact-counter" id="factCounter">FACT 001 / 010</p>
+        <div class="fact-display">
+          <div class="fact-scanline"></div>
+          <p class="fact-text" id="factText">
+            "If an electron were the size of the Sun, the nucleus it orbits would be 6 light-years away — the emptiness of atoms is almost incomprehensible."
+          </p>
+        </div>
+        <button class="btn-fact" id="factBtn" onclick="revealFact()">
+          ⚛ Reveal a Quantum Fact
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="nebula-strip"></div>
+
+  <!-- ============================
+       GALLERY
+  ============================= -->
+  <section id="gallery">
+    <div class="section-inner">
+      <span class="section-label">07 — Visual Archive</span>
+      <h2 class="section-title">The Universe in Images</h2>
+      <div class="section-divider"></div>
+
+      <div class="gallery-grid">
+
+        <div class="gallery-item">
+          <img
+            src="https://images.unsplash.com/photo-1502134249126-9f3755a50d78?w=900&auto=format&fit=crop"
+            alt="Spiral galaxy"
+            loading="lazy"
+          />
+          <div class="gallery-caption">Spiral Galaxy — Milky Way Analog</div>
+        </div>
+
+        <div class="gallery-item">
+          <img
+            src="https://images.unsplash.com/photo-1488415032361-b7e238421f1b?w=500&auto=format&fit=crop"
+            alt="Nebula"
+            loading="lazy"
+          />
+          <div class="gallery-caption">Emission Nebula — Stellar Nursery</div>
+        </div>
+
+        <div class="gallery-item">
+          <img
+            src="https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=500&auto=format&fit=crop"
+            alt="Particle collider abstract"
+            loading="lazy"
+          />
+          <div class="gallery-caption">Quantum Particle Interaction</div>
+        </div>
+
+        <div class="gallery-item">
+          <img
+            src="https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=500&auto=format&fit=crop"
+            alt="Deep space"
+            loading="lazy"
+          />
+          <div class="gallery-caption">Deep Field — 13 Billion Light Years</div>
+        </div>
+
+        <div class="gallery-item">
+          <img
+            src="https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?w=900&auto=format&fit=crop"
+            alt="Stars and cosmos"
+            loading="lazy"
+          />
+          <div class="gallery-caption">Cosmic Web — Large Scale Structure</div>
+        </div>
+
+        <div class="gallery-item">
+          <img
+            src="https://images.unsplash.com/photo-1545516250-cfe5d8f77087?w=500&auto=format&fit=crop"
+            alt="Black hole"
+            loading="lazy"
+          />
+          <div class="gallery-caption">Black Hole — Event Horizon Simulation</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       FOOTER
+  ============================= -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">⊛ QUANTUM COSMOS</div>
+      <ul class="footer-links">
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#intro">About</a></li>
+        <li><a href="#concepts">Concepts</a></li>
+        <li><a href="#scientists">Scientists</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="https://home.cern" target="_blank" rel="noopener">Sources</a></li>
+      </ul>
+      <p class="footer-credits">
+        Space imagery courtesy of <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> &amp;
+        <a href="https://www.nasa.gov" target="_blank" rel="noopener">NASA</a>.
+        Scientist portraits via <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> (Public Domain).
+        <br>Scientific content for educational purposes only.
+      </p>
+      <p class="footer-copy">© 2025 Quantum Cosmos · All Rights Reserved · Crafted Among the Stars</p>
+    </div>
+  </footer>
+
+</div><!-- end .page-content -->
+
+<!-- ============================
+     JAVASCRIPT
+============================= -->
+<script>
+  /* ============================================================
+     STARFIELD CANVAS
+  ============================================================ */
+  (function () {
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let W, H, stars = [];
+
+    function resize() {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', () => { resize(); initStars(); });
+
+    function initStars() {
+      stars = [];
+      const count = Math.floor((W * H) / 1400);
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x:     Math.random() * W,
+          y:     Math.random() * H,
+          r:     Math.random() * 1.4 + 0.2,
+          alpha: Math.random() * 0.8 + 0.2,
+          speed: Math.random() * 0.015 + 0.003,
+          phase: Math.random() * Math.PI * 2,
+          color: ['#ffffff','#aaddff','#ffeecc','#ccaaff'][Math.floor(Math.random()*4)]
+        });
+      }
+    }
+    initStars();
+
+    let t = 0;
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Nebula background gradients
+      const n1 = ctx.createRadialGradient(W*0.25, H*0.35, 0, W*0.25, H*0.35, W*0.45);
+      n1.addColorStop(0, 'rgba(50,0,120,0.18)');
+      n1.addColorStop(1, 'transparent');
+      ctx.fillStyle = n1;
+      ctx.fillRect(0, 0, W, H);
+
+      const n2 = ctx.createRadialGradient(W*0.75, H*0.65, 0, W*0.75, H*0.65, W*0.4);
+      n2.addColorStop(0, 'rgba(0,80,100,0.12)');
+      n2.addColorStop(1, 'transparent');
+      ctx.fillStyle = n2;
+      ctx.fillRect(0, 0, W, H);
+
+      // Stars
+      t += 0.005;
+      stars.forEach(s => {
+        const twinkle = s.alpha * (0.6 + 0.4 * Math.sin(t * 2 + s.phase));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = twinkle;
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
+  /* ============================================================
+     FLOATING PARTICLES
+  ============================================================ */
+  (function () {
+    const container = document.getElementById('particles');
+    const colors = ['#00e5ff','#e000ff','#ffc84a','#00fff0','#8844ff'];
+    const count = 22;
+
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 3 + 1;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const left  = Math.random() * 100;
+      const dur   = Math.random() * 18 + 12;
+      const delay = Math.random() * -20;
+      const drift = (Math.random() - 0.5) * 200;
+
+      p.style.cssText = `
+        left: ${left}%;
+        width: ${size}px;
+        height: ${size}px;
+        background: ${color};
+        box-shadow: 0 0 ${size*4}px ${color};
+        animation-duration: ${dur}s;
+        animation-delay: ${delay}s;
+        --drift: ${drift}px;
+      `;
+      container.appendChild(p);
+    }
+  })();
+
+  /* ============================================================
+     QUANTUM FACTS REVEAL
+  ============================================================ */
+  const quantumFacts = [
+    "If an electron were the size of the Sun, the nucleus it orbits would be 6 light-years away — the emptiness of atoms is almost incomprehensible.",
+    "Quantum tunnelling allows particles to pass through energy barriers they classically shouldn't be able to cross. Without it, nuclear fusion in the Sun would be impossible.",
+    "The Planck length (≈1.6×10⁻³⁵ m) is so small that, if an atom were scaled to the size of the observable universe, the Planck length would still be just one millimetre.",
+    "Entangled particles respond to each other faster than the speed of light — and this has been experimentally verified across distances of over 1,200 kilometres by the Chinese satellite Micius.",
+    "A cubic centimetre of neutron star matter weighs roughly a billion tonnes — its stability depends entirely on quantum degeneracy pressure between neutrons.",
+    "Schrödinger's original wave equation correctly predicted the spectrum of hydrogen to extraordinary precision before anyone understood what the wavefunction physically meant.",
+    "The Casimir effect — a measurable force caused by quantum vacuum fluctuations between two metal plates in a vacuum — is direct experimental proof that 'empty' space is not empty.",
+    "Quantum computers exploit superposition and entanglement so that a 300-qubit machine could theoretically represent more states simultaneously than there are atoms in the observable universe.",
+    "Hawking radiation means black holes slowly evaporate over time. A black hole with the mass of the Sun would take 2×10⁶⁷ years to fully evaporate — far longer than the current age of the universe.",
+    "The double-slit experiment shows that a single electron fired at two slits creates an interference pattern — as if it passed through both slits at once — until an observer tries to detect which slit it used."
+  ];
+
+  let currentFact = 0;
+  let factHistory = [0];
+
+  function revealFact() {
+    const textEl    = document.getElementById('factText');
+    const counterEl = document.getElementById('factCounter');
+
+    textEl.classList.add('fade');
+    setTimeout(() => {
+      let idx;
+      do { idx = Math.floor(Math.random() * quantumFacts.length); }
+      while (idx === currentFact);
+      currentFact = idx;
+      if (!factHistory.includes(idx)) factHistory.push(idx);
+
+      textEl.textContent = `"${quantumFacts[idx]}"`;
+      counterEl.textContent = `FACT ${String(factHistory.length).padStart(3,'0')} / 010`;
+      textEl.classList.remove('fade');
+    }, 350);
+  }
+
+  /* ============================================================
+     PARALLAX HERO BG
+  ============================================================ */
+  window.addEventListener('scroll', () => {
+    const heroEl = document.querySelector('.hero-bg');
+    if (heroEl) {
+      const scrollY = window.scrollY;
+      heroEl.style.transform = `scale(1.1) translateY(${scrollY * 0.3}px)`;
+    }
+  });
+
+  /* ============================================================
+     SCROLL-IN ANIMATIONS (Intersection Observer)
+  ============================================================ */
+  const observables = document.querySelectorAll('.concept-card, .scientist-card, .equation-card, .phenomenon, .gallery-item');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.animation = 'fadeInUp 0.7s ease both';
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  observables.forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.animationDelay = `${(i % 4) * 0.12}s`;
+    io.observe(el);
+  });
+</script>
+
+</body>
+</html>
